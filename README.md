@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dhruvik Chavda — Developer Portfolio
 
-## Getting Started
+Personal developer portfolio for **Dhruvik Chavda** — Full-Stack Developer (MERN, Next.js & Shopify App Developer).
 
-First, run the development server:
+Built with Next.js App Router, TypeScript (`strict: true`), Tailwind CSS v4, `shadcn/ui`-style Radix primitives, `next-themes`, `motion` (`prefers-reduced-motion` aware), `cmdk` (`Cmd+K` / `Ctrl+K`), Zod + React Hook Form, and Resend.
+
+## Quick Start
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Add Your Resume PDF (Important)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Drop your compiled 1-page Overleaf resume PDF into the `public/` folder with this exact filename:
 
-## Learn More
+```text
+public/Dhruvik_Chavda_Resume.pdf
+```
 
-To learn more about Next.js, take a look at the following resources:
+All **Download Resume** buttons across the Hero, Navbar, Contact section, and `Cmd+K` Command Palette link directly to `/Dhruvik_Chavda_Resume.pdf`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Updating Content
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All portfolio data is modularized in `src/data/` and re-exported through `src/data/portfolio.ts`:
 
-## Deploy on Vercel
+- `src/data/profile.ts` — Personal info, stats, links, education, and GDG/DSC leadership
+- `src/data/experience.ts` — Career timeline (Webrex, Aipxperts Technolabs, Satva Solutions)
+- `src/data/projects.ts` — 5 case studies (BigQuery Pipeline, ChatGPT Feed, Synto, WagePunch, Kovax)
+- `src/data/skills.ts` — Categorized technical skills
+- `src/data/notes.ts` — Engineering write-ups
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment Variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Copy `.env.example` to `.env.local`:
+
+```env
+# Optional: Get a free API key at https://resend.com (3,000 emails/month free)
+RESEND_API_KEY=
+CONTACT_TO_EMAIL=dhruvikchavda5477@gmail.com
+CONTACT_FROM_EMAIL=Portfolio Contact <onboarding@resend.dev>
+NEXT_PUBLIC_SITE_URL=https://dhruvikchavda.vercel.app
+```
+
+> **Graceful Fallback:** If `RESEND_API_KEY` is omitted, `/api/contact` returns a clean `503` response and the UI automatically presents a direct `mailto:` and Copy Email fallback without crashing.
+
+## Free Vercel Deployment (Hobby Tier)
+
+1. Push this repository to GitHub.
+2. Import the repository at [vercel.com](https://vercel.com) on the Hobby (free) plan.
+3. Add `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `NEXT_PUBLIC_SITE_URL` in **Project Settings → Environment Variables**.
+4. Deploy — automatic HTTPS, dynamic OpenGraph image (`/opengraph-image`), `robots.txt`, and `sitemap.xml` are generated out of the box.
