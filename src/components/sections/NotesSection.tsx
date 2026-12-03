@@ -41,8 +41,8 @@ export function NotesSection() {
             Engineering Notes
           </h2>
           <p className="max-w-xl text-sm text-muted-foreground sm:text-base">
-            Short write-ups breaking down cost engineering, SQL partition
-            pruning, and resilient commerce pipelines.
+            Short write-ups covering cloud cost optimization, analytics
+            architecture, and resilient commerce pipelines.
           </p>
         </div>
 

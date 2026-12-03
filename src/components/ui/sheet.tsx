@@ -73,8 +73,6 @@ SheetTitle.displayName = DialogPrimitive.Title.displayName;
 
 export {
   Sheet,
-  SheetPortal,
-  SheetOverlay,
   SheetTrigger,
   SheetClose,
   SheetContent,

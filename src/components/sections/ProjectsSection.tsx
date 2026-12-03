@@ -177,82 +177,88 @@ export function ProjectsSection() {
           if (!open) setSelectedProject(null);
         }}
       >
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="flex max-h-[88vh] max-w-4xl flex-col gap-0 overflow-hidden p-0">
           {selectedProject && (
-            <div className="space-y-6">
-              <DialogHeader>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{selectedProject.badge}</Badge>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {selectedProject.company} · {selectedProject.period}
-                  </span>
-                </div>
-                <DialogTitle className="text-xl sm:text-2xl">
-                  {selectedProject.title}
-                </DialogTitle>
-                <DialogDescription>{selectedProject.summary}</DialogDescription>
-              </DialogHeader>
-
-              <div className="space-y-2">
-                <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Problem Context
-                </h4>
-                <p className="text-sm leading-relaxed text-foreground/90">
-                  {selectedProject.problem}
-                </p>
+            <>
+              <div className="shrink-0 border-b border-border px-6 pt-6 pb-4">
+                <DialogHeader>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="secondary">{selectedProject.badge}</Badge>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {selectedProject.company} · {selectedProject.period}
+                    </span>
+                  </div>
+                  <DialogTitle className="text-xl sm:text-2xl">
+                    {selectedProject.title}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {selectedProject.summary}
+                  </DialogDescription>
+                </DialogHeader>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+                <div className="space-y-2">
                   <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Architecture Flow
+                    Problem Context
                   </h4>
-                  <span className="text-[11px] text-muted-foreground sm:hidden">
-                    Scroll diagram horizontally →
-                  </span>
+                  <p className="text-sm leading-relaxed text-foreground/90">
+                    {selectedProject.problem}
+                  </p>
                 </div>
-                <ProjectDiagram diagramId={selectedProject.diagramId} />
-              </div>
 
-              <div className="space-y-3">
-                <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Key Engineering Decisions
-                </h4>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {selectedProject.engineeringDecisions.map((decision) => (
-                    <div
-                      key={decision.title}
-                      className="rounded-lg border border-border/80 bg-muted/35 p-3.5"
-                    >
-                      <p className="text-sm font-medium text-foreground">
-                        {decision.title}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        {decision.detail}
-                      </p>
-                    </div>
-                  ))}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                      Architecture Flow
+                    </h4>
+                    <span className="text-[11px] text-muted-foreground sm:hidden">
+                      Scroll diagram horizontally →
+                    </span>
+                  </div>
+                  <ProjectDiagram diagramId={selectedProject.diagramId} />
+                </div>
+
+                <div className="space-y-3">
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    Key Engineering Decisions
+                  </h4>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {selectedProject.engineeringDecisions.map((decision) => (
+                      <div
+                        key={decision.title}
+                        className="rounded-lg border border-border/80 bg-muted/35 p-3.5"
+                      >
+                        <p className="text-sm font-medium text-foreground">
+                          {decision.title}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          {decision.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    Outcomes
+                  </h4>
+                  <ul className="space-y-2">
+                    {selectedProject.outcomes.map((outcome) => (
+                      <li
+                        key={outcome}
+                        className="flex items-start gap-2 text-sm text-foreground/90"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                        <span>{outcome}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
 
-              <div className="space-y-2.5">
-                <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Outcomes
-                </h4>
-                <ul className="space-y-2">
-                  {selectedProject.outcomes.map((outcome) => (
-                    <li
-                      key={outcome}
-                      className="flex items-start gap-2 text-sm text-foreground/90"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                      <span>{outcome}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-6 py-4">
                 <div className="flex flex-wrap gap-1.5">
                   {selectedProject.stack.map((tech) => (
                     <Badge key={tech} variant="subtle">
@@ -277,7 +283,7 @@ export function ProjectsSection() {
                   </Button>
                 </div>
               </div>
-            </div>
+            </>
           )}
         </DialogContent>
       </Dialog>

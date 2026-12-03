@@ -28,6 +28,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { engineeringNotes, profile, projects } from "@/data/portfolio";
+import { scrollToHash, scrollToTop } from "@/lib/utils";
 
 export const OPEN_COMMAND_MENU_EVENT = "open-command-menu";
 
@@ -84,6 +85,20 @@ export function CommandMenu() {
     }
   };
 
+  const navigateToSection = (href: string) => {
+    if (pathname === "/") {
+      const hash = href.split("#")[1];
+      if (!hash) {
+        scrollToTop();
+        return;
+      }
+      if (scrollToHash(hash)) {
+        return;
+      }
+    }
+    router.push(href);
+  };
+
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput placeholder="Jump to section, case study, note, or action..." />
@@ -92,56 +107,43 @@ export function CommandMenu() {
 
         <CommandGroup heading="Navigation">
           <CommandItem
-            onSelect={() =>
-              runAction(() => {
-                if (pathname === "/") {
-                  if (window.location.hash) {
-                    window.history.replaceState(null, "", "/");
-                  }
-                  const prefersReducedMotion = window.matchMedia(
-                    "(prefers-reduced-motion: reduce)"
-                  ).matches;
-                  window.scrollTo({
-                    top: 0,
-                    behavior: prefersReducedMotion ? "auto" : "smooth",
-                  });
-                } else {
-                  router.push("/");
-                }
-              })
-            }
+            onSelect={() => runAction(() => navigateToSection("/"))}
           >
             <Home className="h-4 w-4 text-muted-foreground" />
             <span>Home</span>
           </CommandItem>
-          <CommandItem onSelect={() => runAction(() => router.push("/#work"))}>
+          <CommandItem
+            onSelect={() => runAction(() => navigateToSection("/#work"))}
+          >
             <FolderKanban className="h-4 w-4 text-muted-foreground" />
             <span>Featured Work</span>
           </CommandItem>
           <CommandItem
-            onSelect={() => runAction(() => router.push("/#experience"))}
+            onSelect={() => runAction(() => navigateToSection("/#experience"))}
           >
             <Briefcase className="h-4 w-4 text-muted-foreground" />
             <span>Experience Timeline</span>
           </CommandItem>
           <CommandItem
-            onSelect={() => runAction(() => router.push("/#skills"))}
+            onSelect={() => runAction(() => navigateToSection("/#skills"))}
           >
             <Code2 className="h-4 w-4 text-muted-foreground" />
             <span>Technical Skills</span>
           </CommandItem>
-          <CommandItem onSelect={() => runAction(() => router.push("/#notes"))}>
+          <CommandItem
+            onSelect={() => runAction(() => navigateToSection("/#notes"))}
+          >
             <BookOpen className="h-4 w-4 text-muted-foreground" />
             <span>Engineering Notes</span>
           </CommandItem>
           <CommandItem
-            onSelect={() => runAction(() => router.push("/#community"))}
+            onSelect={() => runAction(() => navigateToSection("/#community"))}
           >
             <GraduationCap className="h-4 w-4 text-muted-foreground" />
             <span>Leadership &amp; Education</span>
           </CommandItem>
           <CommandItem
-            onSelect={() => runAction(() => router.push("/#contact"))}
+            onSelect={() => runAction(() => navigateToSection("/#contact"))}
           >
             <Mail className="h-4 w-4 text-muted-foreground" />
             <span>Contact</span>
@@ -199,7 +201,7 @@ export function CommandMenu() {
               runAction(() => {
                 const link = document.createElement("a");
                 link.href = profile.resumePath;
-                link.download = "Dhruvik_Chavda_Resume.pdf";
+                link.download = profile.resumeFilename;
                 document.body.appendChild(link);
                 link.click();
                 link.remove();

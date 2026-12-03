@@ -33,7 +33,7 @@ export function Footer() {
           </Link>
           <a
             href={profile.resumePath}
-            download="Dhruvik_Chavda_Resume.pdf"
+            download={profile.resumeFilename}
             className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
           >
             Resume

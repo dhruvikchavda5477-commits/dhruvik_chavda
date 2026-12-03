@@ -174,7 +174,8 @@ async function ProjectDetailContent({ params }: ProjectPageProps) {
                   Companion Engineering Write-Up
                 </p>
                 <p className="text-sm text-foreground/90">
-                  Want the SQL and operational breakdown behind this system?
+                  Want the architectural breakdown and key takeaways behind this
+                  system?
                 </p>
               </div>
               <Button asChild size="sm" variant="outline">

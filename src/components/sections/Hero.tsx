@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowDownRight, FileDown, Mail, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { profile } from "@/data/portfolio";
+import { scrollToHash } from "@/lib/utils";
 
 export function Hero() {
   return (
@@ -53,16 +53,21 @@ export function Hero() {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button asChild size="lg">
-              <Link href="#work">
+              <a
+                href="#work"
+                onClick={(event) => {
+                  if (scrollToHash("work")) event.preventDefault();
+                }}
+              >
                 View Work
                 <ArrowDownRight className="h-4 w-4" />
-              </Link>
+              </a>
             </Button>
 
             <Button asChild variant="outline" size="lg">
               <a
                 href={profile.resumePath}
-                download="Dhruvik_Chavda_Resume.pdf"
+                download={profile.resumeFilename}
               >
                 <FileDown className="h-4 w-4" />
                 Download Resume
@@ -70,10 +75,15 @@ export function Hero() {
             </Button>
 
             <Button asChild variant="ghost" size="lg">
-              <Link href="#contact">
+              <a
+                href="#contact"
+                onClick={(event) => {
+                  if (scrollToHash("contact")) event.preventDefault();
+                }}
+              >
                 <Mail className="h-4 w-4" />
                 Get in Touch
-              </Link>
+              </a>
             </Button>
           </div>
         </motion.div>

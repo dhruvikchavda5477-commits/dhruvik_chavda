@@ -27,67 +27,48 @@ export const engineeringNotes: EngineeringNote[] = [
   {
     slug: "bigquery-free-tier-10-shopify-apps",
     title:
-      "How I Kept BigQuery Under the Free Tier Across 10 Production Shopify Apps",
+      "Keeping BigQuery Under the Free Tier Across 10 Production Shopify Apps",
     subtitle:
-      "Literal _TABLE_SUFFIX partition pruning, nightly MongoDB caching, 500 MB query caps, and INFORMATION_SCHEMA billing audits.",
+      "Architectural lessons from unifying multi-app analytics, preventing runaway scan costs, and serving fast internal dashboards.",
     category: "Data Engineering",
-    readTime: "4 min read",
+    readTime: "3 min read",
     date: "2026",
     keyMetric: "~0.001 TiB/day billed",
-    tags: ["BigQuery", "GA4", "SQL", "MongoDB", "Cost Optimization"],
+    tags: ["BigQuery", "GA4", "Data Engineering", "MongoDB", "Cost Optimization"],
     relatedProjectSlug: "ga4-bigquery-analytics-pipeline",
     summary:
-      "How we unified GA4 daily and streaming exports for 10 live Shopify apps into fast admin dashboards and 30-minute install attribution—while keeping BigQuery spend at ~0.001 TiB/day.",
+      "How I unified GA4 analytics and install attribution across 10 live Shopify apps into fast internal dashboards—while keeping total BigQuery spend at ~0.001 TiB/day.",
     sections: [
       {
-        heading: "1. The Hidden Cost Trap in GA4 Wildcard Tables",
+        heading: "1. The Multi-App Visibility & Cost Challenge",
         paragraphs: [
-          "Google Analytics 4 exports daily events into sharded BigQuery tables named events_YYYYMMDD alongside real-time events_intraday_YYYYMMDD tables. When an admin dashboard queries events_* across 10 production Shopify apps, a seemingly innocent parameterized predicate on _TABLE_SUFFIX can defeat BigQuery's static partition pruning.",
-          "Instead of scanning just the last 7 or 30 days, BigQuery falls back to scanning every historical shard—turning a few megabytes into a ~150 GB scan per dashboard call. Multiply that by a team refreshing KPIs throughout the day and free-tier quotas vanish within hours.",
+          "Managing 10 production Shopify apps meant analytics were scattered across properties, with no unified way to connect App Store discovery activity to real merchant installs.",
+          "At the same time, querying raw GA4 warehouse exports directly from admin dashboards creates a serious cost trap: unpruned wildcard queries across historical shards can easily scan ~150 GB on a single dashboard refresh—burning through free-tier quotas within hours.",
         ],
       },
       {
-        heading: "2. Literal _TABLE_SUFFIX Bounds + Strict Validation",
+        heading: "2. Partition-Aware Query Architecture",
         paragraphs: [
-          "To guarantee BigQuery prunes shards before execution, we generate strictly validated YYYYMMDD date literals in Node.js (regex-verified to 8 digits so SQL injection is impossible) and inline them directly into the _TABLE_SUFFIX BETWEEN clause.",
+          "The first priority was designing every analytical query around strict date-window boundaries so BigQuery's static partition pruning always kicks in before execution.",
+          "By constraining scans to only the relevant recent window instead of full historical exports, we eliminated accidental multi-hundred-gigabyte scans while preserving accurate multi-app reporting.",
         ],
-        codeSnippet: {
-          language: "sql",
-          caption:
-            "Pruned wildcard query with CTEs, UNNEST, REGEXP_EXTRACT, and literal shard bounds",
-          code: `WITH listing_events AS (
-  SELECT
-    event_timestamp,
-    user_pseudo_id,
-    (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_location') AS page_location,
-    (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'search_term') AS search_term
-  FROM \`analytics_project.analytics_dataset.events_*\`
-  WHERE _TABLE_SUFFIX BETWEEN '20260101' AND '20260131'
-)
-SELECT
-  REGEXP_EXTRACT(page_location, r'surface_type=([^&]+)') AS surface_type,
-  COUNT(*) AS listing_clicks
-FROM listing_events
-GROUP BY surface_type
-ORDER BY listing_clicks DESC;`,
-        },
       },
       {
-        heading: "3. Separating Live Ingestion from Dashboard Reads",
+        heading: "3. Decoupling Warehouse Processing from Dashboard Reads",
         paragraphs: [
-          "Even pruned BigQuery queries shouldn't run on every dashboard page refresh. We split the workload into two predictable Node.js cron pipelines backed by MongoDB:",
+          "Even well-pruned warehouse queries shouldn't run on every admin page load. We separated background data processing from dashboard reads using scheduled Node.js pipelines and MongoDB:",
         ],
         bullets: [
-          "30-Minute Install-Attribution Cron: Queries only the narrow recent intraday/daily window using window functions and CTEs to match Shopify app installs against App Store listing clicks, writing attribution records to MongoDB.",
-          "03:00 IST Nightly Cache (DashboardCache): Pre-aggregates app KPIs, top 100 search keywords, and surface breakdowns into MongoDB documents so the admin UI reads cached JSON in milliseconds.",
-          "Hard 500 MB maximumBytesBilled Guardrail: Every BigQuery job request passes maximumBytesBilled: '524288000', ensuring a regression fails fast rather than running up a surprise cloud bill.",
+          "Scheduled Attribution Pipeline: Recurring background jobs correlate recent App Store activity with merchant installs and persist normalized attribution records in MongoDB.",
+          "Pre-Aggregated Caching Layer: Scheduled rollups pre-compute core app KPIs, top search keywords, and traffic breakdowns into MongoDB so admin views load in milliseconds without hitting BigQuery directly.",
+          "Strict Query Cost Guardrails: Every warehouse job runs with a hard per-query byte limit so unexpected regressions fail fast instead of triggering a surprise cloud bill.",
         ],
       },
       {
-        heading: "4. Continuous Verification with INFORMATION_SCHEMA",
+        heading: "4. Measuring & Sustaining Free-Tier Spend",
         paragraphs: [
-          "Cost control only sticks when you measure it. We run periodic audits against region-us.INFORMATION_SCHEMA.JOBS_BY_PROJECT to inspect total_bytes_billed by query label and cron job.",
-          "With literal partition pruning, narrow attribution windows, MongoDB caching, and the 500 MB cap working together, total BigQuery processing stays at ~0.001 TiB/day across all 10 production Shopify apps—well inside the free tier.",
+          "Cost discipline only holds when you monitor it continuously. Periodic job-level billing audits verify that each scheduled workload stays within its expected scan budget.",
+          "With partition-aware querying, background pre-aggregation, and hard cost guardrails working together, total BigQuery processing stays at ~0.001 TiB/day across all 10 production Shopify apps—comfortably inside the free tier.",
         ],
       },
     ],
@@ -97,56 +78,56 @@ ORDER BY listing_clicks DESC;`,
     title:
       "Designing a Multi-Market ChatGPT Product Feed Pipeline with Redis & Cloudflare",
     subtitle:
-      "Bulk Shopify catalog ingestion, variant/market/locale CSV mapping, edge URL delivery, and weekly cron reliability.",
+      "High-level architecture for bulk Shopify catalog ingestion, multi-market localization, edge URL delivery, and automated syncs.",
     category: "Shopify & AI Commerce",
-    readTime: "4 min read",
+    readTime: "3 min read",
     date: "2026",
     keyMetric: "Multi-market & multi-language feeds",
     tags: ["Shopify", "Redis", "Cloudflare", "MERN", "Polaris"],
     relatedProjectSlug: "chatgpt-product-feed-shopify-app",
     summary:
-      "Architectural lessons from leading R&D and building a production Shopify app that turns complex multi-market catalogs into edge-hosted CSV feeds for ChatGPT product discovery.",
+      "Architectural overview of leading R&D and building a production Shopify app that transforms complex multi-market catalogs into reliable, edge-hosted product feeds for ChatGPT discovery.",
     sections: [
       {
         heading: "1. Why Synchronous Feed Generation Breaks on Real Stores",
         paragraphs: [
-          "Surfacing Shopify catalogs inside ChatGPT search sounds straightforward until you encounter real merchant stores: thousands of products multiplied by size/color variants, distinct Shopify Markets currencies, regional pricing adjustments, and translated titles and descriptions across locales.",
-          "Trying to fetch, transform, and stream a multi-market CSV inside a standard HTTP request quickly runs into Shopify API rate limits, request timeouts, and memory spikes.",
+          "Making Shopify catalogs discoverable in AI shopping experiences sounds straightforward until you deal with real merchant stores: thousands of products with multiple variants, distinct Shopify Markets currencies, regional pricing rules, and translated storefronts across locales.",
+          "Trying to fetch, normalize, and serve a full multi-market catalog feed inside a standard request quickly runs into API rate limits, timeouts, and memory spikes.",
         ],
       },
       {
-        heading: "2. Decoupling Ingestion with a Redis Request Queue",
+        heading: "2. Decoupling Catalog Processing with Redis",
         paragraphs: [
-          "We architected the MERN backend around a Redis-backed request queue. When a merchant triggers a feed generation from the Shopify Polaris admin—or when the weekly cron scheduler kicks off—the API enqueues a scoped sync job and responds immediately.",
+          "We architected the MERN backend around an asynchronous Redis-backed job queue. Whenever a merchant triggers a sync from the Shopify Polaris admin—or a scheduled refresh runs—the API enqueues a background job and responds immediately.",
         ],
         bullets: [
-          "Bulk Catalog Ingestion: Workers pull merchant products, variants, inventory status, and media references cleanly without overloading Shopify's rate buckets.",
-          "Deterministic Variant Expansion: Each sellable variant maps to a valid row with canonical SKU, parent group ID, variant attributes, pricing, and deep-linked product URL.",
-          "Multi-Market & Multi-Language Resolution: For stores selling internationally, the generator resolves Shopify Markets pricing and per-locale copy so each market receives an accurate, localized CSV.",
+          "Rate-Safe Bulk Ingestion: Background workers pull merchant products, variants, and inventory status cleanly without exhausting Shopify's API rate limits.",
+          "Multi-Variant & Multi-Market Normalization: Feed transformers handle complex product variants alongside Shopify Markets pricing and per-locale store copy so each region receives an accurate localized feed.",
+          "Embedded Merchant Controls: Merchants manage feed generation and monitor sync status directly inside a native Shopify Polaris interface.",
         ],
       },
       {
-        heading: "3. Stable Public Feed URLs via Cloudflare + Weekly Crons",
+        heading: "3. Edge Delivery & Automated Freshness",
         paragraphs: [
-          "External AI crawlers and feed importers expect fast, reliable HTTPS URLs that don't spin up application servers on every fetch. Once a CSV feed finishes generating, the worker publishes it to Cloudflare storage and updates the merchant's public feed URL inside the Polaris dashboard.",
-          "A weekly cron schedule re-enqueues active stores through the same Redis pipeline—keeping pricing, stock availability, and newly launched SKUs automatically fresh with zero merchant intervention.",
+          "External AI crawlers and feed importers need fast, reliable HTTPS URLs that don't load application servers on every fetch. Completed feeds are published to Cloudflare storage to provide stable, edge-cached public URLs.",
+          "Automated recurring syncs re-queue active stores through the same background pipeline so pricing, stock availability, and newly launched products stay continuously up to date with zero manual effort.",
         ],
         codeSnippet: {
           language: "text",
-          caption: "End-to-end feed generation & delivery flow",
+          caption: "High-level feed generation & delivery flow",
           code: `Shopify Store Catalog (Variants · Markets · Locales)
         │
         ▼
-Redis Request Queue (throttled & retryable jobs)
+Redis Job Queue (async, rate-safe processing)
         │
         ▼
-MERN Feed Generator (normalized multi-market CSV)
+MERN Feed Service (normalized multi-market feeds)
         │
         ▼
 Cloudflare Storage (fast, stable public Feed URL)
         │
         ▼
-ChatGPT Feed Import  ◄── Weekly Cron Sync`,
+ChatGPT Feed Import  ◄── Automated Scheduled Sync`,
         },
       },
     ],

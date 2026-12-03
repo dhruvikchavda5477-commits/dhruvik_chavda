@@ -16,6 +16,7 @@ import {
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { OPEN_COMMAND_MENU_EVENT } from "@/components/CommandMenu";
 import { profile } from "@/data/portfolio";
+import { scrollToHash, scrollToTop } from "@/lib/utils";
 
 const navLinks = [
   { label: "Work", href: "/#work" },
@@ -32,29 +33,29 @@ export function Navbar() {
     window.dispatchEvent(new Event(OPEN_COMMAND_MENU_EVENT));
   };
 
-  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    ) {
-      return;
-    }
+  const isModifiedClick = (event: React.MouseEvent<HTMLAnchorElement>) =>
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0;
 
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isModifiedClick(event)) return;
     if (pathname === "/") {
       event.preventDefault();
-      if (window.location.hash) {
-        window.history.replaceState(null, "", "/");
-      }
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      window.scrollTo({
-        top: 0,
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
+      scrollToTop();
+    }
+  };
+
+  const handleSectionClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (isModifiedClick(event) || pathname !== "/") return;
+    const hash = href.split("#")[1];
+    if (hash && scrollToHash(hash)) {
+      event.preventDefault();
     }
   };
 
@@ -81,6 +82,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
+              onClick={(event) => handleSectionClick(event, link.href)}
               className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {link.label}
@@ -132,6 +134,7 @@ export function Navbar() {
                     <SheetClose asChild key={link.href}>
                       <Link
                         href={link.href}
+                        onClick={(event) => handleSectionClick(event, link.href)}
                         className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       >
                         {link.label}
@@ -143,7 +146,7 @@ export function Navbar() {
                   <Button asChild className="w-full" size="sm">
                     <a
                       href={profile.resumePath}
-                      download="Dhruvik_Chavda_Resume.pdf"
+                      download={profile.resumeFilename}
                     >
                       <FileDown className="h-4 w-4" />
                       Download Resume

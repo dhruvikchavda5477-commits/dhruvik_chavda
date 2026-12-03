@@ -66,7 +66,7 @@ export default function OpenGraphImage() {
               fontSize: "18px",
             }}
           >
-            Ahmedabad, Gujarat, India
+            {profile.location}
           </div>
         </div>
 

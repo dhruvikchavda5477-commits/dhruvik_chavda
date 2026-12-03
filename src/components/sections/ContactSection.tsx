@@ -402,7 +402,7 @@ export function ContactSection() {
                 <Button asChild variant="secondary" className="w-full">
                   <a
                     href={profile.resumePath}
-                    download="Dhruvik_Chavda_Resume.pdf"
+                    download={profile.resumeFilename}
                   >
                     <FileDown className="h-4 w-4" />
                     Download Resume (PDF)

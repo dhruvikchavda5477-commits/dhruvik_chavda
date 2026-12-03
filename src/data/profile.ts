@@ -22,7 +22,6 @@ export interface CommunityItem {
 
 export interface ProfileData {
   brand: string;
-  monogram: string;
   name: string;
   roleHeadline: string;
   subHeadline: string;
@@ -32,15 +31,18 @@ export interface ProfileData {
   phone: string;
   linkedin: string;
   resumePath: string;
+  resumeFilename: string;
   siteUrl: string;
   stats: ProofStat[];
   education: EducationItem[];
   community: CommunityItem[];
 }
 
+const rawSiteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://dhruvikchavda.vercel.app";
+
 export const profile: ProfileData = {
   brand: "Dhruvik.dev",
-  monogram: "DC",
   name: "Dhruvik Chavda",
   roleHeadline: "Full-Stack Developer (MERN, Next.js & Shopify)",
   subHeadline:
@@ -52,7 +54,8 @@ export const profile: ProfileData = {
   phone: "+91-7203000174",
   linkedin: "https://www.linkedin.com/in/dhruvik-chavda-167438285/",
   resumePath: "/Dhruvik_Chavda_Resume.pdf",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://dhruvikchavda.vercel.app",
+  resumeFilename: "Dhruvik_Chavda_Resume.pdf",
+  siteUrl: rawSiteUrl.replace(/\/+$/, ""),
   stats: [
     {
       value: "2 Years",

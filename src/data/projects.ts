@@ -25,7 +25,6 @@ export interface ProjectCaseStudy {
     detail: string;
   }[];
   outcomes: string[];
-  highlights: string[];
   stack: string[];
   relatedNoteSlug?: string;
 }
@@ -44,41 +43,35 @@ export const projects: ProjectCaseStudy[] = [
     impactHighlight: "~0.001 TiB/day billed (Free Tier) across 10 apps",
     diagramId: "bigquery",
     architectureSummary:
-      "Shopify App Store Listing -> GA4 (Daily + Streaming) -> BigQuery (events_* & intraday) -> Node.js Crons (30m Attribution + 03:00 IST Cache) -> MongoDB (DashboardCache) -> Admin Dashboard",
+      "Shopify App Store -> GA4 Exports -> BigQuery (Partition-Pruned Queries) -> Scheduled Node.js Jobs -> MongoDB Cache -> Admin Dashboard",
     problem:
-      "Operating 10 production Shopify apps meant fragmented GA4 reporting, no direct visibility linking Shopify App Store listing clicks to actual merchant installs, and a high risk of runaway BigQuery scan costs (~150 GB per unpruned wildcard query) if dashboards queried BigQuery directly.",
+      "Operating 10 production Shopify apps meant fragmented GA4 reporting, limited visibility linking App Store discovery to actual merchant installs, and a high risk of runaway BigQuery scan costs (~150 GB per unpruned query) if dashboards queried raw warehouse exports directly.",
     engineeringDecisions: [
       {
-        title: "Literal _TABLE_SUFFIX Partition Pruning",
+        title: "Partition-Pruned Warehouse Queries",
         detail:
-          "Replaced dynamic/parameterized suffix filters with strictly validated literal YYYYMMDD bounds on events_* and events_intraday_* tables, eliminating ~150 GB full-table scans per dashboard call.",
+          "Structured bounded date-window queries on sharded GA4 exports to preserve BigQuery's static partition pruning, eliminating ~150 GB accidental full-table scans per dashboard call.",
       },
       {
-        title: "30-Minute Install-Attribution Cron Engine",
+        title: "Scheduled Install-Attribution Pipeline",
         detail:
-          "Authored composable BigQuery SQL using CTEs, UNNEST(event_params), REGEXP_EXTRACT, and window functions to attribute Shopify app installs back to App Store listing clicks and persist matched records in MongoDB.",
+          "Built automated Node.js background jobs using analytical BigQuery SQL to connect App Store discovery signals with merchant installs and persist normalized attribution records in MongoDB.",
       },
       {
-        title: "Nightly MongoDB DashboardCache (03:00 IST)",
+        title: "Pre-Aggregated MongoDB Caching Layer",
         detail:
-          "Pre-computed KPI rollups, top 100 search keywords, and surface breakdowns nightly into MongoDB so admin dashboard page loads hit indexed documents instead of BigQuery.",
+          "Pre-computed core app KPIs, top search keywords, and traffic surface breakdowns on a schedule into MongoDB so admin dashboard views load from indexed documents instead of querying BigQuery live.",
       },
       {
-        title: "Hard Billing Guardrails & Telemetry Audits",
+        title: "Cloud Cost Guardrails & Spend Audits",
         detail:
-          "Enforced a strict 500 MB maximumBytesBilled safety cap on every query execution and audited spend continuously via INFORMATION_SCHEMA.JOBS_BY_PROJECT.",
+          "Enforced strict per-query billing caps on every automated warehouse job and tracked ongoing query costs through periodic billing telemetry audits.",
       },
     ],
     outcomes: [
-      "Unified KPIs, top 100 search keywords, surface breakdowns, and live active users across all 10 production Shopify apps.",
+      "Unified KPIs, top search keywords, traffic surface breakdowns, and active user reporting across all 10 production Shopify apps.",
       "Maintained total BigQuery footprint at ~0.001 TiB/day—comfortably inside Google Cloud's free tier.",
       "Eliminated ~150 GB accidental full scans and delivered sub-second admin dashboard loads via MongoDB caching.",
-    ],
-    highlights: [
-      "10 production Shopify apps on a unified pipeline",
-      "BigQuery SQL CTEs, UNNEST, REGEXP_EXTRACT & window functions",
-      "Literal _TABLE_SUFFIX partition pruning avoiding ~150 GB scans",
-      "500 MB maximumBytesBilled cap & ~0.001 TiB/day billed",
     ],
     stack: ["Node.js", "Google BigQuery", "SQL", "GA4", "MongoDB", "Cron"],
     relatedNoteSlug: "bigquery-free-tier-10-shopify-apps",
@@ -96,41 +89,35 @@ export const projects: ProjectCaseStudy[] = [
     impactHighlight: "Multi-market, multi-language CSV feeds via Redis + Cloudflare",
     diagramId: "chatgpt-feed",
     architectureSummary:
-      "Shopify Store Catalog (Variants, Markets, Locales) -> Redis Request Queue -> MERN Feed Generator (CSV) -> Cloudflare Storage (Public Feed URL) -> ChatGPT Feed Import + Weekly Cron Sync",
+      "Shopify Store Catalog (Variants, Markets, Locales) -> Redis Job Queue -> MERN Feed Service -> Cloudflare Storage (Public Feed URL) -> ChatGPT Feed Import + Automated Syncs",
     problem:
       "Merchants wanted their Shopify catalogs discoverable in ChatGPT search, but Shopify stores contain thousands of variants, regional Markets pricing, and localized translations that exceed synchronous API limits and require clean, persistently hosted feed URLs.",
     engineeringDecisions: [
       {
-        title: "Led End-to-End R&D & Schema Specification",
+        title: "Led End-to-End R&D & Feed Architecture",
         detail:
-          "Spearheaded technical discovery for ChatGPT product feed requirements, mapping Shopify catalog fields, variant attributes, availability, and localized URLs into deterministic CSV output.",
+          "Spearheaded technical discovery for ChatGPT product feed requirements, translating Shopify catalog structures, variants, availability, and localized storefront data into compliant feed outputs.",
       },
       {
-        title: "Redis-Backed Request Queue for Bulk Ingestion",
+        title: "Redis-Backed Job Queue for Bulk Ingestion",
         detail:
           "Decoupled merchant sync triggers from heavy catalog exports using a Redis queue so large stores process reliably without blocking web workers or hitting Shopify API rate limits.",
       },
       {
-        title: "Multi-Market Pricing & Multi-Language Mapping",
+        title: "Multi-Market Pricing & Multi-Language Support",
         detail:
-          "Built feed transformers that resolve Shopify Markets currencies, regional pricing rules, and per-locale product content into market-specific CSV feeds.",
+          "Built feed transformers that handle Shopify Markets currencies, regional pricing rules, and per-locale product content so international merchants publish accurate localized feeds.",
       },
       {
-        title: "Cloudflare Public Feed Hosting & Weekly Cron Sync",
+        title: "Cloudflare Public Feed Hosting & Automated Syncs",
         detail:
-          "Published generated feeds to Cloudflare storage for fast, stable public URLs consumed by ChatGPT, paired with automated weekly cron refreshes and a Shopify Polaris merchant UI.",
+          "Published generated feeds to Cloudflare storage for fast, stable public URLs consumed by ChatGPT, paired with automated scheduled refreshes and a Shopify Polaris merchant UI.",
       },
     ],
     outcomes: [
       "Took the product from initial R&D through full-stack MERN and Shopify Polaris implementation.",
       "Enabled automated multi-market, multi-language product feed generation for merchants with complex variant catalogs.",
       "Delivered resilient background generation with Redis queuing and edge-hosted Cloudflare feed URLs.",
-    ],
-    highlights: [
-      "Spearheaded initial R&D and full-stack MERN architecture",
-      "Bulk Shopify catalog ingestion with full variant support",
-      "Multi-market pricing & multi-language CSV feed mapping",
-      "Cloudflare public URL hosting, Redis queue & weekly cron syncs",
     ],
     stack: ["MERN Stack", "Shopify Polaris", "Redis", "Cloudflare", "Cron"],
     relatedNoteSlug: "multi-market-chatgpt-product-feed-pipeline",
@@ -172,12 +159,6 @@ export const projects: ProjectCaseStudy[] = [
       "Shipped a unified Next.js + Redux workspace for multi-platform publishing and scheduling.",
       "Eliminated manual cross-posting across Instagram, Facebook, LinkedIn, and X with auditable publishing logs.",
       "Integrated end-to-end subscription checkout and plan gating using Razorpay.",
-    ],
-    highlights: [
-      "OAuth 2.0/1.0 integrations for Instagram, Facebook, LinkedIn & X",
-      "Automated post scheduling queues and status monitoring",
-      "API rate-limit-aware publishing and structured logs",
-      "Full-stack Next.js, Node.js, Redux, Prisma ORM, MySQL & Razorpay",
     ],
     stack: [
       "Next.js",
@@ -227,12 +208,6 @@ export const projects: ProjectCaseStudy[] = [
       "Hardened authentication against XSS token theft and stale session replay via HTTP-only cookies and revocation lists.",
       "Built responsive React.js timesheet and employee management modules integrated with NestJS microservices.",
     ],
-    highlights: [
-      "NestJS microservices with Prisma ORM & MySQL",
-      "React.js timesheet and employee management modules",
-      "Socket.IO real-time live active employee tracking",
-      "JWT access/refresh tokens, blacklisting, revocation & HTTP-only cookies",
-    ],
     stack: ["NestJS", "React.js", "Socket.IO", "Prisma", "MySQL", "JWT"],
   },
   {
@@ -272,12 +247,6 @@ export const projects: ProjectCaseStudy[] = [
       "Aligned product, support, and engineering teams around clear release priorities and reproducible issue diagnostics.",
       "Supported merchant workflows across Voice AI, WhatsApp, SMS, and Email for cart recovery, COD confirmation, and WISMO automation.",
       "Strengthened merchant onboarding and retention through responsive technical ownership.",
-    ],
-    highlights: [
-      "Junior Project Manager & Technical Support Engineer role",
-      "Omnichannel Shopify automation: Voice AI, WhatsApp, SMS & Email",
-      "Abandoned cart recovery, COD confirmation & WISMO workflows",
-      "Requirements gathering, release QA, diagnostics & merchant onboarding",
     ],
     stack: [
       "Product Management",
