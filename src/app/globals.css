@@ -84,7 +84,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -107,6 +108,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
 .bg-dot-grid {
   background-image: radial-gradient(
     color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
@@ -117,4 +127,19 @@ body {
 
 ::selection {
   background-color: color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+/* Slide top-right Sonner toasts horizontally from right to left */
+[data-sonner-toast][data-x-position="right"][data-mounted="false"] {
+  --y: translateX(110%);
+}
+
+[data-sonner-toast][data-x-position="right"][data-removed="true"][data-front="true"][data-swipe-out="false"] {
+  --y: translateX(110%);
+  opacity: 0;
+}
+
+[data-sonner-toast][data-x-position="right"][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"] {
+  --y: translateY(calc(var(--lift) * var(--offset))) translateX(110%);
+  opacity: 0;
 }

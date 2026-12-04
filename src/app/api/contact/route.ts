@@ -127,7 +127,7 @@ export async function POST(request: Request) {
     process.env.CONTACT_FROM_EMAIL?.trim() ||
     "Portfolio Contact <onboarding@resend.dev>";
 
-  const { name, email, message } = parsed.data;
+  const { intent, name, email, message } = parsed.data;
   const resend = new Resend(apiKey);
 
   try {
@@ -135,11 +135,12 @@ export async function POST(request: Request) {
       from: fromEmail,
       to: [toEmail],
       replyTo: email,
-      subject: `Portfolio Inquiry from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+      subject: `[${intent}] Portfolio Inquiry from ${name}`,
+      text: `Topic: ${intent}\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #18181b; max-width: 600px;">
           <h2 style="margin: 0 0 12px; font-size: 18px;">New Portfolio Inquiry</h2>
+          <p style="margin: 4px 0;"><strong>Topic:</strong> ${escapeHtml(intent)}</p>
           <p style="margin: 4px 0;"><strong>Name:</strong> ${escapeHtml(name)}</p>
           <p style="margin: 4px 0;"><strong>Email:</strong> ${escapeHtml(email)}</p>
           <hr style="border: 0; border-top: 1px solid #e4e4e7; margin: 16px 0;" />

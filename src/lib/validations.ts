@@ -1,6 +1,16 @@
 import { z } from "zod";
 
+export const CONTACT_INTENTS = [
+  "Full-Time Role",
+  "Shopify App",
+  "SaaS / Project",
+  "Say Hello",
+] as const;
+
+export type ContactIntent = (typeof CONTACT_INTENTS)[number];
+
 export const contactFormSchema = z.object({
+  intent: z.enum(CONTACT_INTENTS),
   name: z
     .string()
     .trim()

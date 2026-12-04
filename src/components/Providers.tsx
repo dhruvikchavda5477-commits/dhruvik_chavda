@@ -11,7 +11,9 @@ function ThemeAwareToaster() {
   return (
     <Toaster
       theme={resolvedTheme === "light" ? "light" : "dark"}
-      position="bottom-right"
+      position="top-right"
+      offset={{ top: 76, right: 16 }}
+      swipeDirections={["right"]}
       richColors
       closeButton
     />
